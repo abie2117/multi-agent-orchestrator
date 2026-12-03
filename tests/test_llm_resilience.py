@@ -75,7 +75,8 @@ def test_malformed_json_is_not_retried(monkeypatch):
     completions = Completions()
 
     class Chat:
-        completions = completions
+        def __init__(self):
+            self.completions = completions
 
     class Client:
         chat = Chat()
