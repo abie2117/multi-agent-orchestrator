@@ -32,6 +32,16 @@ Set `LLM_PROVIDER=openai` or `anthropic` and configure the matching API key in `
 
 The shared LLM boundary applies a 20-second request timeout and up to three attempts for transient connection, timeout, rate-limit, and server errors, with bounded exponential backoff. Non-transient failures and malformed JSON fail without retrying. Planner, worker, and reviewer responses are then validated against their Pydantic models.
 
+## End-to-end walkthrough
+
+A live operational triage scenario is available in `examples/operational_triage.py`. With the provider API key configured, run from the repository root:
+
+```bash
+python examples/operational_triage.py
+```
+
+The example asks the planner to coordinate specialists to review a delayed supplier delivery, identify unknowns and risks, and draft an internal update. It prints the plan, specialist outputs, reviewer decision, execution gate, and trace. It does not contact a supplier or send the draft. Live execution uses the configured LLM provider and may incur API usage.
+
 ## API
 
 - `GET /` — health check
