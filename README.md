@@ -1,14 +1,15 @@
 # Multi-Agent Orchestrator
 
-A Python/FastAPI portfolio project demonstrating a bounded multi-agent workflow with a planner, specialist agents, shared execution state, trace events, and a reviewer that always leaves final execution behind a human approval gate.
+A Python/FastAPI portfolio project demonstrating a bounded, plan-driven multi-agent workflow with structured Pydantic schemas, specialist agents, shared execution state, trace events, and a reviewer that always leaves final execution behind a human approval gate.
 
 ## Workflow
 
-1. The planner turns the incoming request into a structured task plan.
-2. Specialist agents handle research, validation, analysis, or drafting tasks.
-3. Each result includes an output, confidence estimate, and warnings.
-4. The reviewer evaluates the collected results.
-5. The API returns the plan, results, review, and execution trace. External side effects are never run.
+1. The planner returns a structured objective and a bounded list of specialist tasks.
+2. Pydantic validates task types, instruction lengths, task count, and unique task IDs.
+3. The orchestrator executes only the specialist tasks selected by the plan, in order, passing prior outputs as context.
+4. Each specialist returns an output, confidence estimate, and warnings.
+5. The reviewer evaluates the collected results. Any result below the 0.65 confidence threshold forces a negative review outcome.
+6. The API returns the plan, results, review, and execution trace. External side effects are never run; human approval is always required.
 
 ## Stack
 
@@ -30,7 +31,7 @@ Set `LLM_PROVIDER=openai` or `anthropic` and configure the matching API key in `
 ## API
 
 - `GET /` — health check
-- `POST /orchestrate` — run the planner, specialists, and reviewer
+- `POST /orchestrate` — run the planner, selected specialists, and reviewer
 
 Example request:
 
@@ -40,10 +41,12 @@ Example request:
 
 ## Safety and limitations
 
-This is a portfolio demonstration, not an autonomous production system. The reviewer always requires human approval and `execution_allowed` remains false. Confidence is an LLM-provided estimate, not a calibrated probability. Specialist outputs require domain-specific validation. Durable state, retries, rate limits, provider-specific structured-output validation, and real tool integrations are production follow-ups.
+This is a portfolio demonstration, not an autonomous production system. The reviewer always requires human approval and `execution_allowed` remains false. Confidence is an LLM-provided estimate, not a calibrated probability; the threshold is a conservative workflow gate, not a statistical guarantee. Specialist outputs require domain-specific validation. Durable state, retries, rate limits, provider-native structured-output validation, and real tool integrations are production follow-ups.
 
 ## Tests
 
 ```bash
 python -m pytest -q
 ```
+
+Tests mock the LLM boundary and cover planner validation, plan-driven routing, low-confidence escalation, API validation, and trace state without requiring provider credentials.
