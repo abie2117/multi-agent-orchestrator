@@ -4,6 +4,10 @@ Run from the repository root: python examples/run_offline_demo.py
 All agent outputs are fixtures for demonstrating orchestration and safety gates.
 """
 import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.models.schemas import AgentResult, Plan, Review, Task
 from app.orchestration.state import ExecutionState
