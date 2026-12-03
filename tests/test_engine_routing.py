@@ -1,4 +1,3 @@
-from app.agents import planner, reviewer, workers
 from app.models.schemas import AgentResult, Plan, Review, Task
 from app.orchestration import engine
 
@@ -13,7 +12,7 @@ def test_engine_routes_only_planned_specialists(monkeypatch):
     )
     called = []
 
-    monkeypatch.setattr(planner, "create_plan", lambda request: plan)
+    monkeypatch.setattr(engine, "create_plan", lambda request: plan)
 
     def fake_run_task(task, request, prior_results):
         called.append(task.specialist)
@@ -25,9 +24,9 @@ def test_engine_routes_only_planned_specialists(monkeypatch):
             warnings=[],
         )
 
-    monkeypatch.setattr(workers, "run_task", fake_run_task)
+    monkeypatch.setattr(engine, "run_task", fake_run_task)
     monkeypatch.setattr(
-        reviewer,
+        engine,
         "review_results",
         lambda request, results: Review(
             approved=True, rationale="Consistent", requires_human_approval=False
@@ -46,9 +45,9 @@ def test_low_confidence_forces_review_and_no_execution(monkeypatch):
         objective="Assess supplier risk",
         tasks=[Task(id="t1", specialist="analyst", instruction="Assess the delivery risk")],
     )
-    monkeypatch.setattr(planner, "create_plan", lambda request: plan)
+    monkeypatch.setattr(engine, "create_plan", lambda request: plan)
     monkeypatch.setattr(
-        workers,
+        engine,
         "run_task",
         lambda task, request, prior: AgentResult(
             agent=task.specialist,
@@ -59,7 +58,7 @@ def test_low_confidence_forces_review_and_no_execution(monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        reviewer,
+        engine,
         "review_results",
         lambda request, results: Review(
             approved=True, rationale="Reviewed", requires_human_approval=True
