@@ -1,14 +1,18 @@
 # Multi-Agent Orchestrator
 
-A Python demonstration of a controlled multi-agent workflow: a planner proposes tasks, specialist agents produce structured results, and a reviewer checks the outcome before any action is approved.
+A Python/FastAPI portfolio project demonstrating a bounded multi-agent workflow with a planner, specialist agents, shared execution state, trace events, and a reviewer that always leaves final execution behind a human approval gate.
 
-## Architecture
+## Workflow
 
-- **Planner:** turns an operational request into a structured plan.
-- **Specialists:** research, validate, analyze, and draft.
-- **Shared state:** records task results and an execution trace.
-- **Reviewer:** checks completeness and policy conditions.
-- **Human approval:** the demo does not execute external side effects.
+1. The planner turns the incoming request into a structured task plan.
+2. Specialist agents handle research, validation, analysis, or drafting tasks.
+3. Each result includes an output, confidence estimate, and warnings.
+4. The reviewer evaluates the collected results.
+5. The API returns the plan, results, review, and execution trace. External side effects are never run.
+
+## Stack
+
+Python, FastAPI, Pydantic, OpenAI or Anthropic API, pytest.
 
 ## Setup
 
@@ -21,19 +25,25 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Set an API key in `.env`. Never commit secrets.
+Set `LLM_PROVIDER=openai` or `anthropic` and configure the matching API key in `.env`. Never commit credentials.
 
 ## API
 
-- `GET /` — service status
-- `POST /orchestrate` — run the example operational triage workflow
+- `GET /` — health check
+- `POST /orchestrate` — run the planner, specialists, and reviewer
+
+Example request:
+
+```json
+{"request":"Review a delayed supplier delivery and prepare a recommended response."}
+```
 
 ## Safety and limitations
 
-This is a portfolio reference implementation, not an autonomous production agent. Specialist steps are deliberately bounded; confidence values are estimates, not calibrated probabilities. No payment, posting, messaging, or other external side effect is performed. Production use would require durable state, retries, tool permissions, audit controls, evaluation, and human approval.
+This is a portfolio demonstration, not an autonomous production system. The reviewer always requires human approval and `execution_allowed` remains false. Confidence is an LLM-provided estimate, not a calibrated probability. Specialist outputs require domain-specific validation. Durable state, retries, rate limits, provider-specific structured-output validation, and real tool integrations are production follow-ups.
 
 ## Tests
 
 ```bash
-pytest
+python -m pytest -q
 ```
