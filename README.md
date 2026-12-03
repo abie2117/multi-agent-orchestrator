@@ -28,6 +28,10 @@ uvicorn app.main:app --reload
 
 Set `LLM_PROVIDER=openai` or `anthropic` and configure the matching API key in `.env`. Never commit credentials.
 
+## Reliability controls
+
+The shared LLM boundary applies a 20-second request timeout and up to three attempts for transient connection, timeout, rate-limit, and server errors, with bounded exponential backoff. Non-transient failures and malformed JSON fail without retrying. Planner, worker, and reviewer responses are then validated against their Pydantic models.
+
 ## API
 
 - `GET /` — health check
@@ -41,7 +45,7 @@ Example request:
 
 ## Safety and limitations
 
-This is a portfolio demonstration, not an autonomous production system. The reviewer always requires human approval and `execution_allowed` remains false. Confidence is an LLM-provided estimate, not a calibrated probability; the threshold is a conservative workflow gate, not a statistical guarantee. Specialist outputs require domain-specific validation. Durable state, retries, rate limits, provider-native structured-output validation, and real tool integrations are production follow-ups.
+This is a portfolio demonstration, not an autonomous production system. The reviewer always requires human approval and `execution_allowed` remains false. Confidence is an LLM-provided estimate, not a calibrated probability; the threshold is a conservative workflow gate, not a statistical guarantee. Specialist outputs require domain-specific validation. Durable state, observability, provider-specific structured-output modes, and real tool integrations remain production follow-ups.
 
 ## Tests
 
@@ -49,4 +53,4 @@ This is a portfolio demonstration, not an autonomous production system. The revi
 python -m pytest -q
 ```
 
-Tests mock the LLM boundary and cover planner validation, plan-driven routing, low-confidence escalation, API validation, and trace state without requiring provider credentials.
+Tests mock the LLM boundary and cover retry behavior, timeout-independent failure handling, malformed JSON fail-fast behavior, planner validation, plan-driven routing, low-confidence escalation, API validation, and trace state without requiring provider credentials.
